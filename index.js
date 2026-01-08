@@ -306,7 +306,7 @@ async function getClickUpLists(forcePull){
         let responseData = await fetch(`https://api.clickup.com/api/v2/space/${space.id}/list`, requestOptions);
         let data = await responseData.json();
 
-        await handleClickUpFolders(requestOptions, i);
+        await handleClickUpFolders(requestOptions, space);
 
         for(let j = 0; j < data.lists.length; j++){
             let list = new List(data.lists[j].name,data.lists[j].id);
@@ -320,8 +320,8 @@ async function getClickUpLists(forcePull){
 
 
 //this is basically a helper function to getClickUpLists
-async function handleClickUpFolders(requestOptions,spaceIndex){
-    let folders = await fetch(`https://api.clickup.com/api/v2/space/${Settings.clickUp.spaces[spaceIndex].id}/folder`, requestOptions);
+async function handleClickUpFolders(requestOptions, space){
+    let folders = await fetch(`https://api.clickup.com/api/v2/space/${space.id}/folder`, requestOptions);
     let data = await folders.json();
     data = data.folders;
     if(data.length == 0) return;
@@ -329,7 +329,7 @@ async function handleClickUpFolders(requestOptions,spaceIndex){
         let folder = data[i];
         if(folder.lists == undefined) continue;
         for(let j = 0; j < folder.lists.length; j++){
-            Settings.clickUp.spaces[spaceIndex].lists.push(new List(folder.lists[j].name, folder.lists[j].id));
+            space.lists.push(new List(folder.lists[j].name, folder.lists[j].id));
         }
     }
 }

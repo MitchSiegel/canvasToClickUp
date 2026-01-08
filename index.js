@@ -301,15 +301,18 @@ async function getClickUpLists(forcePull){
     for(let i = 0; i < Settings.clickUp.spaces.length; i++){
         Settings.clickUp.spaces[i].lists = [];
     }
-    for(let i = 0; i < Settings.clickUp.spaces.length; i++){
-        let responseData = await fetch(`https://api.clickup.com/api/v2/space/${Settings.clickUp.spaces[i].id}/list`, requestOptions);
+    // Parallel execution for fetching lists and folders for all spaces
+    await Promise.all(Settings.clickUp.spaces.map(async (space, i) => {
+        let responseData = await fetch(`https://api.clickup.com/api/v2/space/${space.id}/list`, requestOptions);
         let data = await responseData.json();
-        await handleClickUpFolders(requestOptions,i);
+
+        await handleClickUpFolders(requestOptions, i);
+
         for(let j = 0; j < data.lists.length; j++){
             let list = new List(data.lists[j].name,data.lists[j].id);
-            Settings.clickUp.spaces[i].lists.push(list);
+            space.lists.push(list);
         }
-    }
+    }));
     saveSettings();
     console.log("[CLICKUP]".green + " ClickUp Lists loaded".white);
     return Settings.clickUp.spaces;
